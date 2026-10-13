@@ -6,33 +6,24 @@ from discord import app_commands
 
 class Basics(commands.Cog):
 
-    def __init__(self,bot):
+    def __init__(self,bot : commands.Bot):
         self.bot = bot
 
-
+    #todo add other metrics
     @app_commands.command(name="ping",description="Проверяет работает ли бот или нет")
     async def ping(self,interaction : discord.Interaction):
-        await interaction.response.send_message("pong")
+        await interaction.response.send_message(f"Задержка бота : {self.bot.latency:.2f} мс")
 
 
-    @app_commands.command(name="hello",description="Привествует тебя")
-    async def hello(self,interaction : discord.Interaction):
-        await interaction.response.send_message(f"Привет {interaction.user.name}, рад тебя видеть !")
-
-
-    @app_commands.command(name="info",description="Cвод информации об игроке")
-    async def info(self,interaction : discord.Interaction):
-        ls = interaction.user.top_role
+    #todo embed style and docs link with better explanation
+    @app_commands.command(name="help",description="Небольшая информация о боте")
+    async def information(self,interaction : discord.Interaction):
         await interaction.response.send_message(
-            f"""
-                никнейм : {interaction.user.display_name}
-                id : {interaction.user.id}
-                главная роль : {ls.mention}
-                аккаунт создан : {interaction.user.created_at}
-                {interaction.user.display_avatar}
-            """)
-        
-
+            f"**Приветсвую !**\n"
+            f"Данный бот создан для автоматизации процессов внутри игрового сообщества Ginja и облегчение работы администрации сервера а так же учёт статистики и управление составом\n\n"
+            f"**Документация : ** ссылка на документацию"
+            ,ephemeral=True
+        )
 
 async def setup(bot : commands.Bot):
     await bot.add_cog(Basics(bot))

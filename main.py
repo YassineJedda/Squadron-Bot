@@ -1,7 +1,10 @@
-import discord
 from dotenv import load_dotenv
 import os
+
+import discord
 from discord.ext import commands
+
+import asyncpg
 
 
 class Bot(commands.Bot):
@@ -11,9 +14,11 @@ class Bot(commands.Bot):
         intents.message_content = True
         intents.members = True
         super().__init__(command_prefix="!",intents=intents)
+        self.pool = None
 
     async def setup_hook(self):
         await self.load_extension("cogs.Basics")
+        await self.load_extension("cogs.Schedule")
         await self.tree.sync()
     
     async def on_ready(self):
