@@ -17,6 +17,7 @@ class Bot(commands.Bot):
         self.pool = None
 
     async def setup_hook(self):
+        self.pool = await asyncpg.create_pool(dsn=os.getenv("database"))
         await self.load_extension("cogs.Basics")
         await self.load_extension("cogs.Schedule")
         await self.tree.sync()
