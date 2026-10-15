@@ -26,3 +26,18 @@ class seasonDB :
             )
         return res
 
+class rankDB :
+
+    def __init__(self, pool : asyncpg.Pool):
+        self.pool = pool
+
+
+    async def add_role(self, i : tuple):
+        await self.pool.execute(
+            "Insert into ranks(name,dis_rank_id)" \
+            "Values ($1,$2)" \
+            "on conflict(dis_rank_id) " \
+            "do update set " \
+            "name = Excluded.name," \
+            "dis_rank_id = Excluded.dis_rank_id;",i[0],i[1]
+         )

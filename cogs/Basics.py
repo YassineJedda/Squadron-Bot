@@ -12,14 +12,14 @@ class Basics(commands.Cog):
     #todo add other metrics
     @app_commands.command(name="пинг",description="Проверяет работает ли бот или нет")
     async def ping(self,interaction : discord.Interaction):
-        await interaction.response.send_message(f"Задержка бота : {self.bot.latency:.2f} мс")
+        await interaction.response.send_message(f"Задержка бота : {self.bot.latency:.2f} с")
 
 
     #todo embed style and docs link with better explanation
     @app_commands.command(name="справка",description="Небольшая информация о боте")
     async def information(self,interaction : discord.Interaction):
         await interaction.response.send_message(
-            f"**Приветсвую !**\n"
+            f"**Приветствую !**\n"
             f"Данный бот создан для автоматизации процессов внутри игрового сообщества Ginja и облегчение работы администрации сервера а так же учёт статистики и управление составом\n\n"
             f"**Документация : ** ссылка на документацию"
             ,ephemeral=True
