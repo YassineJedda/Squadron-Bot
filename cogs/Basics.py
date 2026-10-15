@@ -10,13 +10,13 @@ class Basics(commands.Cog):
         self.bot = bot
 
     #todo add other metrics
-    @app_commands.command(name="ping",description="Проверяет работает ли бот или нет")
+    @app_commands.command(name="пинг",description="Проверяет работает ли бот или нет")
     async def ping(self,interaction : discord.Interaction):
         await interaction.response.send_message(f"Задержка бота : {self.bot.latency:.2f} мс")
 
 
     #todo embed style and docs link with better explanation
-    @app_commands.command(name="help",description="Небольшая информация о боте")
+    @app_commands.command(name="справка",description="Небольшая информация о боте")
     async def information(self,interaction : discord.Interaction):
         await interaction.response.send_message(
             f"**Приветсвую !**\n"
