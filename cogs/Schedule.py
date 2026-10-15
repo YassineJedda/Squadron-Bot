@@ -7,14 +7,14 @@ from discord import app_commands
 from discord.ext import commands
 
 from db.queries import seasonDB
-from datetime import datetime , date
+from datetime import date
 
 
 class Schedule(commands.Cog):
 
     def __init__(self,Bot):
         self.bot = Bot
-        self.db = seasonDB(self.bot.pool)
+        self.funcs = seasonDB(self.bot.pool)
 
 
     @app_commands.command(name="расписание",description="расписание ПБ в этом сезоне")
@@ -51,15 +51,19 @@ class Schedule(commands.Cog):
                     w_s=j[6][1:]
                     w_e=j[8][:-1]
 
-                await self.db.set_season_weeks((int(w_id),date.strptime(f"{w_s}.{y}","%d.%m.%Y"),date.strptime(f"{w_e}.{y}","%d.%m.%Y"),round(float(br),1)))
+                await self.funcs.set_season_weeks((int(w_id),date.strptime(f"{w_s}.{y}","%d.%m.%Y"),date.strptime(f"{w_e}.{y}","%d.%m.%Y"),round(float(br),1)))
         except Exception as e:
             print(e) #todo logging instead of print
-            await interaction.response.send_message("Произошла ошибка в обновлении",ephemeral=True,delete_after=15)
+            await interaction.response.send_message("Произошла ошибка в обновлении",ephemeral=True,delete_after=1)
         else :
-            await interaction.response.send_message("Обновление расписание произошло успешно !",ephemeral=True,delete_after=15)
+            await interaction.response.send_message("Обновление расписание произошло успешно !",ephemeral=True,delete_after=10)
 
 
-    @app_commands.command(name="бр",description="")
+    @app_commands.command(name="бр",description="показывает текущий бр на ПБ")
+    async def br(self, interaction : discord.Interaction):
+        res = await self.funcs.week_now()
+        br = res["br"]
+        await interaction.response.send_message(f"## На полковых сейчас БР : {br}")
 
 
 async def setup(bot):
