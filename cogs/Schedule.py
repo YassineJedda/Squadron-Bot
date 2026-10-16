@@ -17,7 +17,7 @@ class Schedule(commands.Cog):
         self.funcs = seasonDB(self.bot.pool)
 
 
-####### todo resolve to schedule commands #######
+####### todo resolve two schedule commands #######
     @app_commands.command(name="расписание",description="расписание ПБ в этом сезоне")
     @app_commands.describe(видимый="сделать сообщение видимым всем или нет")
     async def schedule(self, interaction : discord.Interaction,видимый : bool = False):

@@ -32,12 +32,24 @@ class rankDB :
         self.pool = pool
 
 
-    async def add_role(self, i : tuple):
+    async def add_roles(self, i : list[tuple[str,int]]):
+        for role in i :
+            await self.pool.execute(
+                "Insert into ranks(name,dis_rank_id)" \
+                "Values ($1,$2)" \
+                "on conflict(dis_rank_id) " \
+                "do update set " \
+                "name = Excluded.name," \
+                "dis_rank_id = Excluded.dis_rank_id;",role[0],role[1]
+            )
+
+    async def get_roles(self) :
+        res = await self.pool.fetch(
+            "Select * from ranks"
+        )
+        return res
+
+    async def delete_role(self, id) :
         await self.pool.execute(
-            "Insert into ranks(name,dis_rank_id)" \
-            "Values ($1,$2)" \
-            "on conflict(dis_rank_id) " \
-            "do update set " \
-            "name = Excluded.name," \
-            "dis_rank_id = Excluded.dis_rank_id;",i[0],i[1]
-         )
+            "delete from ranks where rank_id = $1",id
+        )
