@@ -16,15 +16,16 @@ class Schedule(commands.Cog):
         self.bot = Bot
         self.funcs = seasonDB(self.bot.pool)
 
+    async def fetch_page(self):
+        r = await to_thread(requests.get,"https://forum.warthunder.ru/t/2509.json",timeout=10)
+        data = r.json()["post_stream"]["posts"][0]["cooked"]
+        return BeautifulSoup(data,"html.parser")
 
-####### todo resolve two schedule commands #######
+
     @app_commands.command(name="расписание",description="расписание ПБ в этом сезоне")
     @app_commands.describe(видимый="сделать сообщение видимым всем или нет")
     async def schedule(self, interaction : discord.Interaction,видимый : bool = False):
-        r = await to_thread(requests.get,"https://forum.warthunder.ru/t/2509.json",timeout=10)
-        data = r.json()["post_stream"]["posts"][0]["cooked"]
-
-        text = BeautifulSoup(data,"html.parser")
+        text = self.fetch_page()
         text = text.find_all("p")
         response= f"# Расписание ПБ :\n## {text[1].get_text()}\n\n{text[3].get_text()}"
         await interaction.response.send_message(response,ephemeral=not видимый)
@@ -32,14 +33,12 @@ class Schedule(commands.Cog):
 
 
     @app_commands.command(name="расписание_обн",description="обновляет расписания в базе данных")
+    @app_commands.default_permissions(administrator=True)
+    @app_commands.checks.has_permissions(administrator=True)
     async def update(self, interaction : discord.Interaction):
         try :
-            r = await to_thread(requests.get,"https://forum.warthunder.ru/t/2509.json",timeout=10)
-            data = r.json()["post_stream"]["posts"][0]["cooked"]
             y=date.today().year
-            
-
-            text = BeautifulSoup(data,"html.parser")
+            text = self.fetch_page()
             text = text.find_all("p")[-1]
             lines = text.get_text().split("\n")
             for i in lines :

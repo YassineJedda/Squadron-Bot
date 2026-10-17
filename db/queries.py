@@ -7,6 +7,7 @@ class seasonDB :
         self.pool = pool
 
 
+
     #season table insert or update from a tuple
     async def set_season_weeks(self, i : tuple):
             await self.pool.execute(
@@ -24,6 +25,9 @@ class seasonDB :
         return await self.pool.fetchrow(
             "Select * from season where $1 between week_start and week_end",n
             )
+
+
+
 
 class rolesDB :
 
@@ -53,22 +57,30 @@ class rolesDB :
         )
 
     async def add_br(self, i : list[tuple[str,int]]):
-            for role in i :
-                await self.pool.execute(
-                    "Insert into br_roles(name,dis_br_id)" \
-                    "Values ($1,$2)" \
-                    "on conflict(dis_br_id) " \
-                    "do update set " \
-                    "name = Excluded.name," \
-                    "dis_br_id = Excluded.dis_br_id;",role[0],role[1]
-                )
+        for role in i :
+            await self.pool.execute(
+                "Insert into br_roles(name,dis_br_id)" \
+                "Values ($1,$2)" \
+                "on conflict(dis_br_id) " \
+                "do update set " \
+                "name = Excluded.name," \
+                "dis_br_id = Excluded.dis_br_id;",role[0],role[1]
+            )
 
     async def get_br(self) :
-             return await self.pool.fetch(
-                "Select * from br_roles"
-            )
+        return await self.pool.fetch(
+            "Select * from br_roles"
+        )
     
     async def delete_br(self, id) :
         await self.pool.execute(
             "delete from br_roles where br_id = $1",id
         )
+
+
+
+
+class playerDB :
+
+    def __init__(self,pool):
+        self.pool = pool

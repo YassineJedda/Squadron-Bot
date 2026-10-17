@@ -21,6 +21,7 @@ class Bot(commands.Bot):
         await self.load_extension("cogs.Basics")
         await self.load_extension("cogs.Schedule")
         await self.load_extension("cogs.Roles")
+        await self.load_extension("cogs.Players")
         await self.tree.sync()
     
     async def on_ready(self):
