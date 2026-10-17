@@ -19,14 +19,13 @@ class seasonDB :
             "br = Excluded.br",i[0],i[1],i[2],i[3])
 
     #search the actual br week
-    async def week_now(self) -> tuple :
+    async def week_now(self) :
         n = datetime.date.today()
-        res = await self.pool.fetchrow(
+        return await self.pool.fetchrow(
             "Select * from season where $1 between week_start and week_end",n
             )
-        return res
 
-class rankDB :
+class rolesDB :
 
     def __init__(self, pool : asyncpg.Pool):
         self.pool = pool
@@ -44,12 +43,32 @@ class rankDB :
             )
 
     async def get_roles(self) :
-        res = await self.pool.fetch(
+         return await self.pool.fetch(
             "Select * from ranks"
         )
-        return res
 
     async def delete_role(self, id) :
         await self.pool.execute(
             "delete from ranks where rank_id = $1",id
+        )
+
+    async def add_br(self, i : list[tuple[str,int]]):
+            for role in i :
+                await self.pool.execute(
+                    "Insert into br_roles(name,dis_br_id)" \
+                    "Values ($1,$2)" \
+                    "on conflict(dis_br_id) " \
+                    "do update set " \
+                    "name = Excluded.name," \
+                    "dis_br_id = Excluded.dis_br_id;",role[0],role[1]
+                )
+
+    async def get_br(self) :
+             return await self.pool.fetch(
+                "Select * from br_roles"
+            )
+    
+    async def delete_br(self, id) :
+        await self.pool.execute(
+            "delete from br_roles where br_id = $1",id
         )

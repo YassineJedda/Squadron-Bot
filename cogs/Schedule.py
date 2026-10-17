@@ -57,7 +57,7 @@ class Schedule(commands.Cog):
 
                 await self.funcs.set_season_weeks((int(w_id),date.strptime(f"{w_s}.{y}","%d.%m.%Y"),date.strptime(f"{w_e}.{y}","%d.%m.%Y"),round(float(br),1)))
         except Exception as e:
-            print(e) #todo logging instead of print
+            print(e)
             await interaction.response.send_message("Произошла ошибка в обновлении",ephemeral=True,delete_after=10)
         else :
             await interaction.response.send_message("Обновление расписание произошло успешно !",ephemeral=True,delete_after=10)

@@ -20,7 +20,7 @@ class Bot(commands.Bot):
         self.pool = await asyncpg.create_pool(dsn=os.getenv("database"))
         await self.load_extension("cogs.Basics")
         await self.load_extension("cogs.Schedule")
-        await self.load_extension("cogs.Players")
+        await self.load_extension("cogs.Roles")
         await self.tree.sync()
     
     async def on_ready(self):
