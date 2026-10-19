@@ -7,7 +7,6 @@ class seasonDB :
         self.pool = pool
 
 
-
     #season table insert or update from a tuple
     async def set_season_weeks(self, i : tuple):
             await self.pool.execute(
@@ -17,7 +16,7 @@ class seasonDB :
             "do update set " \
             "week_start = Excluded.week_start," \
             "week_end = Excluded.week_end," \
-            "br = Excluded.br",i[0],i[1],i[2],i[3])
+            "br = Excluded.br",*i)
 
     #search the actual br week
     async def week_now(self) :
@@ -82,5 +81,15 @@ class rolesDB :
 
 class playerDB :
 
-    def __init__(self,pool):
+    def __init__(self,pool : asyncpg.Pool):
         self.pool = pool
+
+
+    async def add_player(self,pl : tuple):
+        row = await self.pool.fetchrow("Insert into players(discord_id,wt_name,name,time,rank,br" \
+        ",joined_at,status,pts,age) Values" \
+        "($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning player_id",*pl)
+        return row["player_id"]
+
+    async def add_newbie(self, nw : tuple):
+        await self.pool.execute("Insert into newbies values ($1,$2,$3)",*nw)
