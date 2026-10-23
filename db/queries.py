@@ -78,7 +78,6 @@ class rolesDB :
 
 
 
-
 class playerDB :
 
     def __init__(self,pool : asyncpg.Pool):
@@ -93,3 +92,9 @@ class playerDB :
 
     async def add_newbie(self, nw : tuple):
         await self.pool.execute("Insert into newbies values ($1,$2,$3)",*nw)
+
+    async def newbie_list(self):
+        try :
+            return await self.pool.fetch("Select discord_id , entry_date , end_date from newbies join players on newbies.player_id = players.player_id")
+        except Exception as e:
+            return None
