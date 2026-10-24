@@ -90,11 +90,30 @@ class playerDB :
         "($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning player_id",*pl)
         return row["player_id"]
 
+
+    async def get_id(self,d_id):
+        row = await self.pool.fetchrow("select player_id from players where discord_id = $1",d_id)
+        return row["player_id"]
+
     async def add_newbie(self, nw : tuple):
         await self.pool.execute("Insert into newbies values ($1,$2,$3)",*nw)
 
+
+    async def del_newbie(self,d_id):
+        db_id = await self.get_id(d_id)
+        await self.pool.execute("delete from newbies where player_id = $1",db_id)
+
+
     async def newbie_list(self):
-        try :
-            return await self.pool.fetch("Select discord_id , entry_date , end_date from newbies join players on newbies.player_id = players.player_id")
-        except Exception as e:
-            return None
+        return await self.pool.fetch("Select discord_id , entry_date , end_date from newbies join players on newbies.player_id = players.player_id")
+
+    #to update
+    async def newbie_statistics(self, d_id : int):
+        db_id = await self.get_id(d_id)
+        row = await self.pool.fetchrow("Select pts from players where player_id = $1",db_id)
+        return str(row["pts"])
+    async def update_player(self , d_id , role = None):
+        db_id = await self.get_id(d_id)
+        
+        if role :
+            await self.pool.execute("Update players set rank = $1 where player_id = $2",role,db_id)

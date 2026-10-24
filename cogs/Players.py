@@ -2,9 +2,9 @@ import discord
 from discord.ext import commands
 from discord import app_commands
 
-from db.queries import playerDB
-from db.queries import rolesDB
+from db.queries import playerDB , rolesDB
 from ui.modals import Add_newbie_modal
+from ui.views import Newbie_accept_view
 
 import datetime
 from babel.dates import format_date
@@ -16,6 +16,7 @@ class Players(commands.Cog):
         self.bot = bot
         self.funcs_p = playerDB(self.bot.pool)
         self.funcs_r = rolesDB(self.bot.pool)
+
 
 
     newbie = app_commands.Group(name="новобранец",description="список команд работы с новобранцами",
@@ -38,7 +39,6 @@ class Players(commands.Cog):
     @app_commands.describe(пригласивщий="упоминание пригласивщего новобранца",
                            игрок="упоминание новобранца")
     async def add_newbie(self, interaction : discord.Interaction, пригласивщий : discord.Member , игрок : discord.Member):
-        
         async def add_newbie_func(wt_ник,имя,возраст,время,spec):
 
                     player = []
@@ -100,17 +100,23 @@ class Players(commands.Cog):
                         # смена никнейма
                         def time_format(t):
                             res = t[0].upper()
-                            if int(t[1]) > 0 :
+                            if int(t[1]) > 0 and t[1][0] !="+":
                                 return "+" + t[1] +" "+res
                             if not t[1] or int(t[1]) == 0:
                                 return res
-                            return t[1]+" "+ res
+                            return t[1]+" "+res
                         
                         emojis={"танкист":"⛓","летчик":"🛦","универсал":"⚙"}
                         e = emojis[spec.lower()]
                         if e :
-                            await игрок.edit(nick=f"{e} {wt_ник} | {имя.capitalize()} | {time_format(t)}")
+                            nick = f"{e} {wt_ник} | {имя.capitalize()} | {time_format(t)}"
+                            if len(nick) <= 32 :
+                                await игрок.edit(nick=nick)
+                                return None
+                            else :
+                                return "**Внимание :** Длина ника больше допустимого - меняй в ручную\n"
 
+        
         await interaction.response.send_modal(Add_newbie_modal(add_newbie_func))
 
 
@@ -129,11 +135,41 @@ class Players(commands.Cog):
 
 
 
-
     @newbie.command(name="решить",description="принять или нет новобранца")
     @app_commands.describe(member="упоминание игрока")
     async def decide(self , interaction : discord.Interaction , member : discord.Member):
-        pass
+
+
+        async def accept(interaction : discord.Interaction , member : discord.Member):
+            try : 
+                await member.remove_roles(interaction.guild.get_role(1065566636830113842))
+                await member.add_roles(interaction.guild.get_role(967506591714783299))
+                await self.funcs_p.del_newbie(member.id)
+
+                roles = await self.funcs_r.get_roles()
+                role = ""
+                d_id = interaction.guild.get_role(967506591714783299).id
+                for i in roles :
+                    if i["dis_rank_id"] == d_id :
+                        role = i["rank_id"]
+                        break
+                await self.funcs_p.update_player(member.id,role)
+            except Exception as e :
+                print(e)
+                await interaction.response.send_message("Ошибка выполнение команды",ephemeral=True,delete_after=10)
+            else :
+                await interaction.response.send_message(f"Игрок {member.mention} был принять на постоянной основе",ephemeral=True,delete_after=10)
+
+
+        async def deny(interaction : discord.Interaction , member : discord.Member):
+            await interaction.response.send_message(content=f"{member.mention} исключен из полка",ephemeral=True,delete_after=10)
+
+
+        if interaction.guild.get_role(1065566636830113842) in member.roles :
+            response = f"## Статистика игрока {member.mention} на данный момент :\n\n Количество набранных очков на ПБ : " + await self.funcs_p.newbie_statistics(member.id)
+            await interaction.response.send_message(response,ephemeral=True,view=Newbie_accept_view(accept,deny,member),delete_after=300)
+        else :
+            await interaction.response.send_message("Данный игрок не является новобранцем",ephemeral=True,delete_after=10)
 
 
 

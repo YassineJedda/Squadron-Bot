@@ -5,7 +5,7 @@ import discord
 class Add_newbie_modal (ui.Modal , title="Анкета Новобранца"):
 
     def __init__(self,func):
-        super().__init__(timeout=180)
+        super().__init__(timeout=360)
         self.func = func
 
 
@@ -19,7 +19,7 @@ class Add_newbie_modal (ui.Modal , title="Анкета Новобранца"):
     async def on_submit(self, interaction : discord.Interaction):
         try :
             if 0 <= int(self.age.component.value) <=100 or self.spec.component.value.lower() not in ("танкист","летчик","универсал"):
-                await self.func(self.nick.component.value,
+                err = await self.func(self.nick.component.value,
                                 self.name.component.value,
                                 int(self.age.component.value),
                                 self.time.component.value,
@@ -30,7 +30,7 @@ class Add_newbie_modal (ui.Modal , title="Анкета Новобранца"):
             print(e)
             await interaction.response.send_message("Ошибка в составлении анкеты или ее отправке, повторите попытку",ephemeral=True,delete_after=10)
         else :
-            await interaction.response.send_message("Игрок успешно зарегестрирован",ephemeral=True,delete_after=10)
+            await interaction.response.send_message(err+"Игрок успешно зарегестрирован",ephemeral=True,delete_after=10)
 
 
     async def on_error(self, interaction, error):
