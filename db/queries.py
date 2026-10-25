@@ -107,13 +107,20 @@ class playerDB :
     async def newbie_list(self):
         return await self.pool.fetch("Select discord_id , entry_date , end_date from newbies join players on newbies.player_id = players.player_id")
 
+
     #to update
     async def newbie_statistics(self, d_id : int):
         db_id = await self.get_id(d_id)
         row = await self.pool.fetchrow("Select pts from players where player_id = $1",db_id)
         return str(row["pts"])
+
+    
     async def update_player(self , d_id , role = None):
         db_id = await self.get_id(d_id)
-        
+
         if role :
             await self.pool.execute("Update players set rank = $1 where player_id = $2",role,db_id)
+
+
+    async def player_list(self):
+        return await self.pool.fetch("select * from players")

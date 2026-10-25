@@ -30,7 +30,7 @@ class Roles(commands.Cog):
                        роль2 : discord.Role = None,
                        роль3 : discord.Role = None):
         rank_list=[]
-        emojis="🆕🛡️🏅⭐✨💫🌟"
+        emojis="🆕🛡️🏅⭐✨💫🌟💎⚜️"
         rank_list.append((роль1.name.strip(emojis),роль1.id))
         if роль2 :
             rank_list.append((роль2.name.strip(emojis),роль2.id))

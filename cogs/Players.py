@@ -3,10 +3,11 @@ from discord.ext import commands
 from discord import app_commands
 
 from db.queries import playerDB , rolesDB
-from ui.modals import Add_newbie_modal
-from ui.views import Newbie_accept_view
+from ui.modals import Add_newbie_modal , Add_player_modal
+from ui.views import Newbie_accept_view , player_add_view
 
 import datetime
+import math
 from babel.dates import format_date
 
 
@@ -21,7 +22,9 @@ class Players(commands.Cog):
 
     newbie = app_commands.Group(name="новобранец",description="список команд работы с новобранцами",
                                 default_permissions=discord.Permissions(administrator=True),guild_only=True)
-
+    player = app_commands.Group(name="игрок",description="список команд работы с игроками",
+                                    default_permissions=discord.Permissions(administrator=True),guild_only=True)
+    
 
     @newbie.command(name="роли",description="выдать роли для новобранца")
     async def add_roles_newbie(self, interaction : discord.Interaction , игрок : discord.Member):
@@ -116,7 +119,6 @@ class Players(commands.Cog):
                             else :
                                 return "**Внимание :** Длина ника больше допустимого - меняй в ручную\n"
 
-        
         await interaction.response.send_modal(Add_newbie_modal(add_newbie_func))
 
 
@@ -173,16 +175,79 @@ class Players(commands.Cog):
 
 
 
+    @player.command(name="добавить",description="добавить уже существующих игроков в базу")
+    @app_commands.describe(member="упоминание игрока")
+    async def players_add(self, interaction : discord.Interaction , member : discord.Member = None):
+
+
+        async def player_add(member : discord.Member,nick,name,age,time):
+            player = []
+            if not member :
+                member = interaction.user
+            player.append(member.id)
+            player.append(nick)
+            player.append(name.capitalize())
+
+            t = time.split(" ")
+
+            if len(t) == 1 :
+                t.append("0")
+            if not int(t[1]).is_integer() or t[0].lower() not in ("utc","мск"):
+                raise Exception("Часовой пояс неправильно введен")
+            else :
+                if t[0].lower() == "utc" :
+                    player.append(int(t[1])+3)
+                elif t[0].lower() == "мск" :
+                    player.append(int(t[1]))
+
+
+                roles = await self.funcs_r.get_roles()
+                top_role = [role.id for role in member.roles if role.id not in (1047204734450274304,1373634301786062931,967506591714783293)][-1]
+                for i in roles :
+                    if i["dis_rank_id"] == top_role :
+                        player.append(int(i["rank_id"]))
+                        
+                brs = await self.funcs_r.get_br()
+                br = [(i["br_id"] , i["dis_br_id"]) for i in brs]
+                for i in br:
+                    if member.get_role(int(i[1])) :
+                        b = int(i[1])
+                        player.append(i[0])
+                        break
+
+                player.append(member.joined_at)      
+                player.append("active")
+                player.append(0)
+                player.append(age)
+
+
+                # отправка в базу
+                player = tuple(player)
+                print(player)
+                await self.funcs_p.add_player(player)
+
+
+        await interaction.response.send_message(f"Перед продолжением проверьте стоит ли у вас роль с вашим бр'ом\n"+
+                                                f"если ее нет перейдите и проставьте ее в канале {interaction.guild.get_channel(1463573032734822484).mention}",ephemeral=True,delete_after=300,
+                                                view=player_add_view(Add_player_modal(player_add , member)))
 
 
 
+    @player.command(name="список",description="список игроков")
+    async def player_list(self, interaction : discord.Interaction):
+
+        def build_pages(rows, per_page: int = 20):
+            pass
 
 
+        players = await self.funcs_p.player_list()
+
+        if not players :
+            await interaction.response.send_message("Список пустой",ephemeral=True,delete_after=10)
 
 
-
-
-
+        
+        
 
 async def setup(bot : commands.Bot):
     await bot.add_cog(Players(bot))
