@@ -4,7 +4,7 @@ import discord
 
 class Add_newbie_modal (ui.Modal , title="Анкета Новобранца"):
 
-    def __init__(self,func,member):
+    def __init__(self,func):
         super().__init__(timeout=360)
         self.func = func
 
@@ -12,7 +12,7 @@ class Add_newbie_modal (ui.Modal , title="Анкета Новобранца"):
     nick = ui.Label(text="Ник в War Thunder", component=ui.TextInput())
     name = ui.Label(text="Имя", component=ui.TextInput())
     age = ui.Label(text="Возраст", component=ui.TextInput())
-    time = ui.Label(text="Часовой Пояс",component=ui.TextInput(),description="Примеры : UTC +2 , МСК -3")
+    time = ui.Label(text="Часовой Пояс",component=ui.TextInput(),description="Примеры : UTC +2 , МСК -3 (UTC/МСК пробел цифра)")
     spec = ui.Label(text="Специальность",component=ui.TextInput(),description="Варианты : Танкист - Летчик - Универсал")
 
         

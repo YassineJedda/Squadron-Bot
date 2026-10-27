@@ -95,6 +95,7 @@ class playerDB :
         row = await self.pool.fetchrow("select player_id from players where discord_id = $1",d_id)
         return row["player_id"]
 
+
     async def add_newbie(self, nw : tuple):
         await self.pool.execute("Insert into newbies values ($1,$2,$3)",*nw)
 
@@ -123,4 +124,30 @@ class playerDB :
 
 
     async def player_list(self):
-        return await self.pool.fetch("select * from players")
+        return await self.pool.fetch("select * from players " \
+                                    "join ranks on ranks.rank_id = players.rank " \
+                                    "join br_roles on players.br = br_roles.br_id")
+
+
+    async def get_player(self,d_id):
+            try :
+                db_id = await self.get_id(d_id)
+            except Exception as e :
+                return None
+            else :
+                return await self.pool.fetchrow("select * from players " \
+                                                "join ranks on ranks.rank_id = players.rank " \
+                                                "join br_roles on players.br = br_roles.br_id " \
+                                                "where player_id = $1",db_id)
+
+
+    async def update_role(self,d_id,role_id):
+        db_id = await self.get_id(d_id)
+        role = await self.pool.fetchrow("select rank_id from ranks where dis_rank_id = $1",role_id)
+        await self.pool.execute("update players set rank = $1 where player_id = $2",role["rank_id"],db_id)
+
+
+    async def update_br(self,d_id,br_id):
+        db_id = await self.get_id(d_id)
+        br = await self.pool.fetchrow("select br_id from br_roles where dis_br_id = $1",br_id)
+        await self.pool.execute("update players set br = $1 where player_id = $2",br["br_id"],db_id)

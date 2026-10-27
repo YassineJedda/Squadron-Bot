@@ -16,50 +16,21 @@ class Schedule(commands.Cog):
         self.bot = Bot
         self.funcs = seasonDB(self.bot.pool)
 
+
     async def fetch_page(self):
         r = await to_thread(requests.get,"https://forum.warthunder.ru/t/2509.json",timeout=10)
         data = r.json()["post_stream"]["posts"][0]["cooked"]
         return BeautifulSoup(data,"html.parser")
 
 
+
     @app_commands.command(name="расписание",description="расписание ПБ в этом сезоне")
     @app_commands.describe(видимый="сделать сообщение видимым всем или нет")
     async def schedule(self, interaction : discord.Interaction,видимый : bool = False):
-        text = self.fetch_page()
+        text = await self.fetch_page()
         text = text.find_all("p")
         response= f"# Расписание ПБ :\n## {text[1].get_text()}\n\n{text[3].get_text()}"
         await interaction.response.send_message(response,ephemeral=not видимый)
-
-
-
-    @app_commands.command(name="расписание_обн",description="обновляет расписания в базе данных")
-    @app_commands.default_permissions(administrator=True)
-    @app_commands.checks.has_permissions(administrator=True)
-    async def update(self, interaction : discord.Interaction):
-        try :
-            y=date.today().year
-            text = self.fetch_page()
-            text = text.find_all("p")[-1]
-            lines = text.get_text().split("\n")
-            for i in lines :
-                j = i.split(" ")
-                if j[0].isdigit() :
-                    w_id=j[0]
-                    br=j[4]
-                    w_s=j[5][1:]
-                    w_e=j[7][:-1]
-                else:
-                    w_id=len(lines)
-                    br=j[5]
-                    w_s=j[6][1:]
-                    w_e=j[8][:-1]
-
-                await self.funcs.set_season_weeks((int(w_id),date.strptime(f"{w_s}.{y}","%d.%m.%Y"),date.strptime(f"{w_e}.{y}","%d.%m.%Y"),round(float(br),1)))
-        except Exception as e:
-            print(e)
-            await interaction.response.send_message("Произошла ошибка в обновлении",ephemeral=True,delete_after=10)
-        else :
-            await interaction.response.send_message("Обновление расписание произошло успешно !",ephemeral=True,delete_after=10)
 
 
 
