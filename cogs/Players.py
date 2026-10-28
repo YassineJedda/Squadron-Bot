@@ -17,8 +17,7 @@ class Players(commands.Cog):
         self.bot = bot
         self.funcs_p = playerDB(self.bot.pool)
         self.funcs_r = rolesDB(self.bot.pool)
-
-
+        
 
     @commands.Cog.listener()
     async def on_member_join(self, member : discord.Member):

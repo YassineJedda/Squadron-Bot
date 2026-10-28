@@ -25,6 +25,9 @@ class seasonDB :
             "Select * from season where $1 between week_start and week_end",n
             )
 
+    async def get_calendar(self):
+        return await self.pool.fetch("select * from season")
+
 
 
 
