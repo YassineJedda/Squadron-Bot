@@ -22,7 +22,7 @@ class Vacation(commands.Cog):
 
     @vacation.command(name="выдать",description="выдать игроку отпуск")
     @app_commands.describe(участник="упоминание игрока")
-    async def add_vacation(self, interaction : discord.Interaction , Участник : discord.Member) :
+    async def add_vacation(self, interaction : discord.Interaction , участник : discord.Member) :
         pass
     
 

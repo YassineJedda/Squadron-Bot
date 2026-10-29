@@ -286,6 +286,17 @@ class Players(commands.Cog):
 
             return pages
 
+        async def filter_and_build_pages(filter : list):
+            players = [item for item in await self.funcs_p.player_list()]
+
+            if filter:
+                filtered_players = [item for item in players if item["dis_rank_id"] in filter or item["dis_br_id"] in filter]
+            else :
+                filtered_players = players
+            
+            return build_pages(filtered_players)
+
+
         players = await self.funcs_p.player_list()
         pages = build_pages(players)
 
@@ -293,7 +304,7 @@ class Players(commands.Cog):
             await interaction.response.send_message("Список пустой",ephemeral=True,delete_after=10)
 
         if len(pages) > 1 :
-            await interaction.response.send_message(embed=pages[0],view=player_list(pages),ephemeral=True)
+            await interaction.response.send_message(embed=pages[0],view=player_list(pages,filter_and_build_pages),ephemeral=True)
         else :
             await interaction.response.send_message(embed=pages[0],ephemeral=True)
 
