@@ -19,38 +19,6 @@ class Players(commands.Cog):
         self.funcs_r = rolesDB(self.bot.pool)
         
 
-    @commands.Cog.listener()
-    async def on_member_join(self, member : discord.Member):
-        dm = await member.create_dm()
-        res = "Добро пожаловать на дискорд сервер полка **Ginja**, ваша заявка была принята\n"
-        res += f"Просим вас зайти в канал {member.guild.get_channel(1525619768705548298).mention} что бы пройти собеседование и вас ввели в курс дела !"
-        dm.send(res)
-        admin_chat = member.guild.get_channel(1463544706905407550)
-        admin_chat.send(f"Игрок был добавлен на сервер, перейдите в {member.guild.get_channel(1525619768705548298).mention}")
-
-
-
-    @commands.Cog.listener()
-    async def on_member_update(self, before : discord.Member , after : discord.Member):
-
-        br_ids = [item["dis_br_id"] for item in await self.funcs_r.get_br()]
-        roles_ids = [item["dis_rank_id"] for item in await self.funcs_r.get_roles()]
-
-        existed_role = [item for item in roles_ids if item in [i.id for i in before.roles]]
-        existed_br = [item for item in br_ids if item in [i.id for i in before.roles]]
-
-
-        existing_role = [item for item in roles_ids if item in [i.id for i in after.roles]]
-        existing_br = [item for item in br_ids if item in [i.id for i in after.roles]]
-
-
-
-        if existed_role != existing_role :
-            await self.funcs_p.update_role(after.id,existing_role[0])
-
-        if existed_br != existing_br :
-            await self.funcs_p.update_br(after.id,existing_br[0])
-
 
 
     newbie = app_commands.Group(name="новобранец",description="список команд работы с новобранцами",
@@ -333,7 +301,7 @@ class Players(commands.Cog):
         else:
             await interaction.response.send_message("Игрок не записан в базе данных",ephemeral=True,delete_after=10)
 
-
+    
 
         
 async def setup(bot : commands.Bot):

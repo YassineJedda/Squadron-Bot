@@ -119,12 +119,19 @@ class playerDB :
         return str(row["pts"])
 
     
-    async def update_player(self , d_id , role = None):
+    async def update_player(self , d_id , name : str = None ,role_id : int = None ,br_id : int = None, pts : int = None):
         db_id = await self.get_id(d_id)
 
-        if role :
-            await self.pool.execute("Update players set rank = $1 where player_id = $2",role,db_id)
-
+        if name :
+            await self.pool.execute("Update players set wt_name = $1 where player_id = $2",name,db_id)
+        if br_id :
+            br = await self.pool.fetchrow("select br_id from br_roles where dis_br_id = $1",br_id)
+            await self.pool.execute("update players set br = $1 where player_id = $2",br["br_id"],db_id)
+        if role_id :
+            role = await self.pool.fetchrow("select rank_id from ranks where dis_rank_id = $1",role_id)
+            await self.pool.execute("update players set rank = $1 where player_id = $2",role["rank_id"],db_id)
+        if pts :
+            await self.pool.execute("Update players set pts = $1 where player_id = $2",pts,db_id)
 
     async def player_list(self):
         return await self.pool.fetch("select * from players " \
@@ -142,15 +149,3 @@ class playerDB :
                                                 "join ranks on ranks.rank_id = players.rank " \
                                                 "join br_roles on players.br = br_roles.br_id " \
                                                 "where player_id = $1",db_id)
-
-
-    async def update_role(self,d_id,role_id):
-        db_id = await self.get_id(d_id)
-        role = await self.pool.fetchrow("select rank_id from ranks where dis_rank_id = $1",role_id)
-        await self.pool.execute("update players set rank = $1 where player_id = $2",role["rank_id"],db_id)
-
-
-    async def update_br(self,d_id,br_id):
-        db_id = await self.get_id(d_id)
-        br = await self.pool.fetchrow("select br_id from br_roles where dis_br_id = $1",br_id)
-        await self.pool.execute("update players set br = $1 where player_id = $2",br["br_id"],db_id)

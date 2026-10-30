@@ -90,7 +90,7 @@ class FilterRoles(ui.Select):
             discord.SelectOption(label="БР 1.3 - 1.0", value="1088172116907675678"),
         ]
 
-        super().__init__(placeholder="Фильтры",max_values=3,options=options)
+        super().__init__(placeholder="Выбрать",max_values=3,options=options)
         self.pview = view
 
     async def callback(self, interaction : discord.Interaction):
@@ -106,11 +106,10 @@ class FilterRoles(ui.Select):
 
 class player_list(ui.View):
 
-    def __init__(self,pages,build,players):
+    def __init__(self,pages,build):
         super().__init__(timeout=300)
         self.pages = pages
         self.build = build
-        self.players = players
         self.current_page = 0
 
         self.add_item(FilterRoles(self))

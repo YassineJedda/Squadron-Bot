@@ -4,16 +4,92 @@ from bs4 import BeautifulSoup
 
 import discord
 from discord import app_commands
-from discord.ext import commands
+from discord.ext import commands , tasks
 
-from db.queries import seasonDB
-from datetime import date
+from db.queries import seasonDB , playerDB , rolesDB
+from datetime import date , time
+from zoneinfo import ZoneInfo
+from rapidfuzz import process , fuzz
 
 class Updates(commands.Cog):
 
     def __init__(self,Bot):
         self.bot = Bot
-        self.funcs = seasonDB(self.bot.pool)
+        self.f_season = seasonDB(self.bot.pool)
+        self.f_roles = rolesDB(self.bot.pool)
+        self.f_players = playerDB(self.bot.pool)
+        self.update_points_task.start()
+
+
+
+    async def update_players_points(self):
+        r = await to_thread(requests.get,"https://warthunder.com/en/community/claninfo/Gin%20from%20a%20Jar",timeout=10)
+        file = BeautifulSoup(r.text,"html.parser")
+        table = file.find_all("div",class_="squadrons-members__grid-item")
+        l = []
+        for i in table :
+            k = i.get_text(strip=True)
+            l.append(k)
+        names = [i.strip("@psn") for i in l[7::6]]
+        pts= l[8::6]
+        data = {name : int(pt) for name , pt in zip(names,pts)}
+        players = await self.f_players.player_list()
+        players = [(i["wt_name"],i["discord_id"])for i in players]
+        rejected = []
+        for player in players :
+            pl = process.extractOne(player[0],data.keys(),scorer=fuzz.ratio)
+            if pl[1] > 90 :
+                await self.f_players.update_player(player[1],name=pl[0],pts=data[pl[0]])
+            else :
+                rejected.append(player[0])
+        return rejected
+
+
+    
+    @commands.Cog.listener()
+    async def on_member_join(self, member : discord.Member):
+        dm = await member.create_dm()
+        res = "Добро пожаловать на дискорд сервер полка **Ginja**, ваша заявка была принята\n"
+        res += f"Просим вас зайти в канал {member.guild.get_channel(1525619768705548298).mention} что бы пройти собеседование и вас ввели в курс дела !"
+        dm.send(res)
+        admin_chat = member.guild.get_channel(1463544706905407550)
+        admin_chat.send(f"Игрок был добавлен на сервер, перейдите в {member.guild.get_channel(1525619768705548298).mention}")
+
+
+
+    @commands.Cog.listener()
+    async def on_member_update(self, before : discord.Member , after : discord.Member):
+
+        br_ids = [item["dis_br_id"] for item in await self.funcs_r.get_br()]
+        roles_ids = [item["dis_rank_id"] for item in await self.funcs_r.get_roles()]
+
+        existed_role = [item for item in roles_ids if item in [i.id for i in before.roles]]
+        existed_br = [item for item in br_ids if item in [i.id for i in before.roles]]
+
+
+        existing_role = [item for item in roles_ids if item in [i.id for i in after.roles]]
+        existing_br = [item for item in br_ids if item in [i.id for i in after.roles]]
+
+        if existed_role != existing_role :
+            await self.f_roles.update_player(after.id,role_id=existing_role[0])
+
+        if existed_br != existing_br :
+            await self.f_players.update_player(after.id,br_id=existing_br[0])
+
+
+
+    @tasks.loop(time=time(20,30,tzinfo=ZoneInfo("Africa/Tunis")))
+    async def update_points_task(self):
+        rejected = await self.update_players_points()
+        log = await self.bot.fetch_channel(1463544324041216010)
+
+        if len(rejected) == 0 :
+            await log.send("Очки обновлены успешно")
+        else :
+            await log.send("## ! Очки обновлены для части игроков !\n"+
+                    f"Cледующием игрокам не было обновлено количество очков в виду несхожести никнейма в игре и в базе данных :\n\n{"\n".join(["- "+i for i in rejected])}\n\n"+
+                    "Обновите их ники и обновите очки в ручную")
+
 
 
     update = app_commands.Group(name="обновить",description="команды обновления данных",
@@ -55,6 +131,27 @@ class Updates(commands.Cog):
             await interaction.response.send_message("Обновление расписание произошло успешно !",ephemeral=True,delete_after=10)
 
 
+    @update.command(name="очки",description="обновляет очки игрокам в базе данных")
+    @app_commands.default_permissions(administrator=True)
+    async def update_points(self, interaction : discord.Interaction):
+
+        rejected = self.update_players_points()
+
+        if len(rejected) == 0 :
+            await interaction.response.send_message("Очки обновлены успешно",ephemeral=True,delete_after=10)
+        else :
+            await interaction.response.send_message("## ! Очки обновлены для части игроков !\n"+
+                                                    f"Cледующием игрокам не было обновлено количество очков в виду несхожести никнейма в игре и в базе данных :\n\n{"\n".join(["- "+i for i in rejected])}\n\n"+
+                                                    "Обновите их ники и обновите очки повторно",ephemeral=True)
+
+
+
+    @update.command(name="игрока",description="обновить данные игрока в базе данных")
+    @app_commands.default_permissions(administrator=True)
+    @app_commands.describe(участник="упоминание участника",никнейм="новый никнейм участника")
+    async def player_profile(self, interaction : discord.Interaction , участник : discord.Member,никнейм : str ):
+        await self.f_players.update_player(участник.id,name=никнейм)
+        await interaction.response.send_message("Обновление произошло успешно",ephemeral=True,delete_after=10)
 
 
 async def setup(bot):
