@@ -15,6 +15,7 @@ class Basics(commands.Cog):
         await interaction.response.send_message(f"Задержка бота : {self.bot.latency:.2f} с")
 
 
+
     #todo embed style and docs link with better explanation
     @app_commands.command(name="справка",description="Небольшая информация о боте")
     async def information(self,interaction : discord.Interaction):

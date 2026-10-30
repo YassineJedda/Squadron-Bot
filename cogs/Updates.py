@@ -154,5 +154,34 @@ class Updates(commands.Cog):
         await interaction.response.send_message("Обновление произошло успешно",ephemeral=True,delete_after=10)
 
 
+
+    @app_commands.command(name="рейтинг",description="показывает позицию и рейтинг полка")
+    @app_commands.default_permissions(administrator=True)
+    async def squadron_rating(self, interaction : discord.Interaction):
+        await interaction.response.defer(ephemeral=True)
+        i = 1
+        while True :
+            url = f"https://warthunder.com/en/community/getclansleaderboard/dif/_hist/page/{i}/sort/dr_era5"
+
+            response = requests.get(url, timeout=10)
+            data = response.json()
+            found = False
+            target_clan = "Gin from a Jar"
+
+            for clan in data["data"]:
+                if clan["name"].casefold() == target_clan.casefold():
+                    res = "## Информация об Полке\n"
+                    res += f"- Позиция : **{clan["pos"]}**\n"
+                    res += f"- Очки : **{clan["astat"]["dr_era5_hist"]}**\n"
+                    found = True
+                    break
+
+            if found : break
+        
+            i+=1
+
+        await interaction.followup.send(res)
+            
+
 async def setup(bot):
     await bot.add_cog(Updates(bot))
