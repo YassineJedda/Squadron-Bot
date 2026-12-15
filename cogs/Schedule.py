@@ -28,7 +28,7 @@ class Schedule(commands.Cog):
         response += f"**Сезон :**  {date.strftime(text[0]["week_start"],"%d.%m.%Y")}  -->  {date.strftime(text[-1]["week_end"],"%d.%m.%Y")}\n\n"
 
         for week in text :
-            response += f"{week["week_id"]} неделя мах БР **{round(week["br"],1)}**  ({date.strftime(week["week_start"],"%d.%m")} --- {date.strftime(week["week_end"],"%d.%m")})\n"
+            response += f"{week["week_id"]} неделя мах БР **{week["br"]:.1f}**  ({date.strftime(week["week_start"],"%d.%m")} --- {date.strftime(week["week_end"],"%d.%m")})\n"
         
         await interaction.response.send_message(response,ephemeral=not видимый)
 
@@ -39,7 +39,7 @@ class Schedule(commands.Cog):
     async def br(self, interaction : discord.Interaction,видимый : bool = False):
         res = await self.funcs.week_now()
         br = res["br"]
-        await interaction.response.send_message(f"## На полковых сейчас БР : {br}",ephemeral= not видимый)
+        await interaction.response.send_message(f"## На полковых сейчас БР : {br:.1f}",ephemeral= not видимый)
 
 
 async def setup(bot):

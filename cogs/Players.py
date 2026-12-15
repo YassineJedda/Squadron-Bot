@@ -105,17 +105,25 @@ class Players(commands.Cog):
                             nick = f"{e} {wt_ник} | {имя.capitalize()} | {time_format(t)}"
                             if len(nick) <= 32 :
                                 await игрок.edit(nick=nick)
-                                return None
+                                return ""
                             else :
                                 return "**Внимание :** Длина ника больше допустимого - меняй в ручную\n"
 
-        await игрок.add_roles(interaction.guild.get_role(1065566636830113842),interaction.guild.get_role(1329816231569784852),interaction.guild.get_role(1390992443662405662))
-        dm = await игрок.create_dm()
-        res = f"Прожми свой максимальный бр тут : {interaction.guild.get_channel(1463573032734822484).mention}\n"
-        res += f"Выбери свои игры что бы играть вместе в компании тут : {interaction.guild.get_channel(1508592007793213552).mention}"
-        await dm.send()
-        await interaction.response.send_message("Игроку выданы роли и отправлена инструкция в ЛС\n## нажмите что бы продолжить",view=Newbie_reg(Add_newbie_modal(add_newbie_func)),ephemeral=True)
+        new = await self.funcs_p.get_player(игрок.guild.id)
+        if new :
+            await игрок.add_roles(interaction.guild.get_role(1065566636830113842),interaction.guild.get_role(1329816231569784852),interaction.guild.get_role(1390992443662405662))
+            await игрок.remove_roles(interaction.guild.get_role(1525619978676601043))
 
+            dm = await игрок.create_dm()
+            res = f"""  ## Пройдитесь по данным каналам :
+                        {interaction.guild.get_channel(1463573032734822484).mention} : Выбери свой максимальный БР
+                        {interaction.guild.get_channel(1508592007793213552).mention} : Опциональные интересные разделы"""
+            
+            # await dm.send()
+            await interaction.response.send_message("Игроку выданы роли и отправлена инструкция в ЛС\nНажмите кнопку как будете готовы продолжить",view=Newbie_reg(Add_newbie_modal(add_newbie_func)),ephemeral=True)
+        
+        else :
+            await interaction.response.send_message("Игрок уже зарегестрирован",ephemeral=True,delete_after=10)
 
 
     @newbie.command(name="список",description="показывает список новобранцев")
@@ -143,14 +151,9 @@ class Players(commands.Cog):
                 await member.add_roles(interaction.guild.get_role(967506591714783299))
                 await self.funcs_p.del_newbie(member.id)
 
-                roles = await self.funcs_r.get_roles()
-                role = ""
-                d_id = interaction.guild.get_role(967506591714783299).id
-                for i in roles :
-                    if i["dis_rank_id"] == d_id :
-                        role = i["rank_id"]
-                        break
-                await self.funcs_p.update_player(member.id,role)
+                d_id = interaction.guild.get_role(967506591714783299)
+                
+                await self.funcs_p.update_player(member.id,role_id=d_id.id)
             except Exception as e :
                 print(e)
                 await interaction.response.send_message("Ошибка выполнение команды",ephemeral=True,delete_after=10)
@@ -160,6 +163,7 @@ class Players(commands.Cog):
 
         async def deny(interaction : discord.Interaction , member : discord.Member):
             await interaction.response.send_message(content=f"{member.mention} исключен из полка",ephemeral=True,delete_after=10)
+            # add person ban
 
 
         if interaction.guild.get_role(1065566636830113842) in member.roles :

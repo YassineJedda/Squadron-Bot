@@ -61,8 +61,8 @@ class Updates(commands.Cog):
     @commands.Cog.listener()
     async def on_member_update(self, before : discord.Member , after : discord.Member):
 
-        br_ids = [item["dis_br_id"] for item in await self.funcs_r.get_br()]
-        roles_ids = [item["dis_rank_id"] for item in await self.funcs_r.get_roles()]
+        br_ids = [item["dis_br_id"] for item in await self.f_roles.get_br()]
+        roles_ids = [item["dis_rank_id"] for item in await self.f_roles.get_roles()]
 
         existed_role = [item for item in roles_ids if item in [i.id for i in before.roles]]
         existed_br = [item for item in br_ids if item in [i.id for i in before.roles]]
@@ -71,10 +71,10 @@ class Updates(commands.Cog):
         existing_role = [item for item in roles_ids if item in [i.id for i in after.roles]]
         existing_br = [item for item in br_ids if item in [i.id for i in after.roles]]
 
-        if existed_role != existing_role :
-            await self.f_roles.update_player(after.id,role_id=existing_role[0])
+        if existed_role != existing_role and existing_role :
+            await self.f_players.update_player(after.id,role_id=existing_role[0])
 
-        if existed_br != existing_br :
+        if existed_br != existing_br and existing_br:
             await self.f_players.update_player(after.id,br_id=existing_br[0])
 
 
@@ -145,7 +145,7 @@ class Updates(commands.Cog):
                     w_s=j[6][1:]
                     w_e=j[8][:-1]
 
-                await self.funcs.set_season_weeks((int(w_id),date.strptime(f"{w_s}.{y}","%d.%m.%Y"),date.strptime(f"{w_e}.{y}","%d.%m.%Y"),round(float(br),1)))
+                await self.f_season.set_season_weeks((int(w_id),date.strptime(f"{w_s}.{y}","%d.%m.%Y"),date.strptime(f"{w_e}.{y}","%d.%m.%Y"),round(float(br),1)))
         except Exception as e:
             print(e)
             await interaction.response.send_message("Произошла ошибка в обновлении",ephemeral=True,delete_after=10)
@@ -157,7 +157,7 @@ class Updates(commands.Cog):
     @app_commands.default_permissions(administrator=True)
     async def update_points(self, interaction : discord.Interaction):
 
-        rejected = self.update_players_points()
+        rejected = await self.update_players_points()
 
         if len(rejected) == 0 :
             await interaction.response.send_message("Очки обновлены успешно",ephemeral=True,delete_after=10)

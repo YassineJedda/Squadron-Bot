@@ -19,7 +19,7 @@ class Newbie_accept_view(ui.View):
     def __init__(self,funcA,funcB,newbie):
         super().__init__(timeout=300)
         self.func_a = funcA
-        self.func_c = funcB
+        self.func_b = funcB
         self.newbie = newbie
         
 
@@ -32,7 +32,7 @@ class Newbie_accept_view(ui.View):
     @ui.button(style=discord.ButtonStyle.danger,label="Исключить")
     async def cancel_button(self, interaction : discord.Interaction , button : ui.Button):
         self.stop()
-        await self.func_c(interaction,self.newbie)
+        await self.func_b(interaction,self.newbie)
         
 
 

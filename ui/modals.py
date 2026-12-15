@@ -18,7 +18,7 @@ class Add_newbie_modal (ui.Modal , title="Анкета Новобранца"):
         
     async def on_submit(self, interaction : discord.Interaction):
         try :
-            if 0 <= int(self.age.component.value) <=100 or self.spec.component.value.lower() not in ("танкист","летчик","универсал"):
+            if 0 <= int(self.age.component.value) <=100 and self.spec.component.value.lower() in ("танкист","летчик","универсал"):
                 err = await self.func(self.nick.component.value,
                                 self.name.component.value,
                                 int(self.age.component.value),
