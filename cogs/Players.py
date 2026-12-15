@@ -119,7 +119,7 @@ class Players(commands.Cog):
                         {interaction.guild.get_channel(1463573032734822484).mention} : Выбери свой максимальный БР
                         {interaction.guild.get_channel(1508592007793213552).mention} : Опциональные интересные разделы"""
             
-            # await dm.send()
+            await dm.send(res)
             await interaction.response.send_message("Игроку выданы роли и отправлена инструкция в ЛС\nНажмите кнопку как будете готовы продолжить",view=Newbie_reg(Add_newbie_modal(add_newbie_func)),ephemeral=True)
         
         else :
@@ -225,10 +225,9 @@ class Players(commands.Cog):
                 print(player)
                 await self.funcs_p.add_player(player)
 
-
-        await interaction.response.send_message(f"Перед продолжением проверьте стоит ли у вас роль с вашим бр'ом\n"+
-                                                f"если ее нет перейдите и проставьте ее в канале {interaction.guild.get_channel(1463573032734822484).mention}",ephemeral=True,delete_after=300,
-                                                view=player_add_view(Add_player_modal(player_add , участник)))
+        text = f"""Перед продолжением проверьте проставлен ли у игрока БР в карточке профиля\n
+                   Если ее нет перейдите и проставьте ее в канале {interaction.guild.get_channel(1463573032734822484).mention}"""
+        await interaction.response.send_message(text,ephemeral=True,delete_after=300,view=player_add_view(Add_player_modal(player_add , участник)))
 
 
     @player.command(name="список",description="список игроков полка")
@@ -246,11 +245,13 @@ class Players(commands.Cog):
                 index=1
                 l=[]
                 for r in rows_per_page :
-                    l.append(f"## **{index})** {interaction.guild.get_member(r["discord_id"]).mention}\n" +
-                             f" **Звание :** {interaction.guild.get_role(r["dis_rank_id"]).mention} |" +
-                             f" **БР :** {interaction.guild.get_role(r["dis_br_id"]).mention} |" +
-                             f" **В полку с :** {datetime.date.strftime(r["joined_at"],"%d-%m-%Y")}\n" +
-                             f"**Статус :** {interaction.guild.get_role(status_code[r["status"]]).mention}\n**Очки :** {r["pts"]}")
+                    l.append(
+                        f"""## **{index})** {interaction.guild.get_member(r["discord_id"]).mention}\n
+                                **Звание :** {interaction.guild.get_role(r["dis_rank_id"]).mention} |
+                                **БР :** {interaction.guild.get_role(r["dis_br_id"]).mention} |
+                                **В полку с :** {datetime.date.strftime(r["joined_at"],"%d-%m-%Y")}\n
+                                **Статус :** {interaction.guild.get_role(status_code[r["status"]]).mention}\n**Очки :** {r["pts"]}"""
+                                )
                     index+=1
                 embed = discord.Embed(colour=discord.Colour.gold(),title="Состав полка",description="\n\n\n".join(l))
                 embed.set_footer(text=f"Страница {i+1}/{nb_pages} - Всего игроков : {len(rows)}")
@@ -292,11 +293,12 @@ class Players(commands.Cog):
 
         player = await self.funcs_p.get_player(участник.id)
         if player :
-            res = f"## {участник.mention}\n"
-            res += f" **Звание :** {interaction.guild.get_role(player["dis_rank_id"]).mention}\n"
-            res += f" **БР :** {interaction.guild.get_role(player["dis_br_id"]).mention}\n"
-            res += f" **В полку с :** {datetime.date.strftime(player["joined_at"],"%d-%m-%Y")}\n"
-            res += f"**Статус :** {interaction.guild.get_role(status_code[player["status"]]).mention}\n**Очки :** {player["pts"]}"
+            res = f"""## {участник.mention}\n
+                    **Звание :** {interaction.guild.get_role(player["dis_rank_id"]).mention}\n
+                    **БР :** {interaction.guild.get_role(player["dis_br_id"]).mention}\n
+                    **В полку с :** {datetime.date.strftime(player["joined_at"],"%d-%m-%Y")}\n
+                    **Статус :** {interaction.guild.get_role(status_code[player["status"]]).mention}\n
+                    **Очки :** {player["pts"]}"""
 
             embed = discord.Embed(colour=discord.Colour.gold(),description=res)
             embed.set_thumbnail(url=участник.display_avatar.url)

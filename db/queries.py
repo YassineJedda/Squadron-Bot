@@ -53,10 +53,11 @@ class rolesDB :
             "Select * from ranks"
         )
 
-    async def delete_role(self, id) :
-        await self.pool.execute(
-            "delete from ranks where rank_id = $1",id
-        )
+    async def delete_role(self, id_role : int = None , d_id : int = None) :
+        if id_role :
+            await self.pool.execute("delete from ranks where rank_id = $1",id_role)
+        if d_id :
+            await self.pool.execute("delete from ranks where dis_rank_id = $1",id_role)
 
     async def add_br(self, i : list[tuple[str,int]]):
         for role in i :
@@ -74,11 +75,11 @@ class rolesDB :
             "Select * from br_roles"
         )
     
-    async def delete_br(self, id) :
-        await self.pool.execute(
-            "delete from br_roles where br_id = $1",id
-        )
-
+    async def delete_br(self, id_br : int = None , d_id : int = None) :
+        if id_br :
+            await self.pool.execute("delete from br_roles where br_id = $1",id_br)
+        if d_id :
+            await self.pool.execute("delete from br_roles where dis_br_id = $1",d_id)
 
 
 class playerDB :

@@ -63,7 +63,11 @@ class Roles(commands.Cog):
         res = await self.funcs.get_roles()
         a=""
         for i in res :
-            a += f"{interaction.guild.get_role(i["dis_rank_id"]).mention} | id : {str(i["dis_rank_id"])} | Индекс : {str(i["rank_id"])} \n"
+            check = interaction.guild.get_role(i["dis_rank_id"])
+            if check :
+                a += f"{check.mention} | id : {str(i["dis_rank_id"])} | Индекс : {str(i["rank_id"])} \n"
+            else :
+                await self.funcs.delete_role(d_id=i["dis_rank_id"])
         if a :
             await interaction.response.send_message(a,ephemeral=True)
         else :
@@ -110,7 +114,11 @@ class Roles(commands.Cog):
         res = await self.funcs.get_br()
         a=""
         for i in res :
-            a += f"{interaction.guild.get_role(i["dis_br_id"]).mention} | id : {str(i["dis_br_id"])} | Индекс : {str(i["br_id"])} \n"
+            check = interaction.guild.get_role(i["dis_br_id"])
+            if check :
+                a += f"{check.mention} | id : {str(i["dis_br_id"])} | Индекс : {str(i["br_id"])} \n"
+            else :
+                await self.funcs.delete_br(d_id=i["dis_br_id"])
         if a :
             await interaction.response.send_message(a,ephemeral=True)
         else :
