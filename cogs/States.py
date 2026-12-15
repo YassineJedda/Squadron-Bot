@@ -15,8 +15,11 @@ class States(commands.Cog):
     reserve = app_commands.Group(name="запас",description="список команд работ с запасом",
                                  default_permissions=discord.Permissions(administrator=True))
 
-    out = app_commands.Group(name="уволнение",description="список команд работ с исключением",
+    pending = app_commands.Group(name="расмотрение",description="список команд работ на вылет",
                                 default_permissions=discord.Permissions(administrator=True))
+
+    out = app_commands.Group(name="исключение",description="список команд работ с исключениями",
+                                    default_permissions=discord.Permissions(administrator=True))
 
 
 

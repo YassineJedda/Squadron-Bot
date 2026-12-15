@@ -23,7 +23,7 @@ class Roles(commands.Cog):
 
 
 
-    @rank.command(name="добавить",description="Добавить / обновить роли в таблице ролей")
+    @rank.command(name="добавить",description="Добавить роли в таблице ролей")
     @app_commands.describe(роль1="упоминание роли",роль2="упоминание роли",роль3="упоминание роли")
     async def add_rank(self, interaction : discord.Interaction , 
                        роль1 : discord.Role,
@@ -74,7 +74,7 @@ class Roles(commands.Cog):
             await interaction.response.send_message("Список ролей пуст",ephemeral=True,delete_after=10)
 
 
-    @br.command(name="добавить",description="Добавить / обновить бр в таблицу")
+    @br.command(name="добавить",description="Добавить бр в таблицу")
     @app_commands.describe(роль1="упоминание роли",роль2="упоминание роли",роль3="упоминание роли")
     async def add_rank(self, interaction : discord.Interaction , 
                        роль1 : discord.Role,

@@ -77,7 +77,7 @@ class Updates(commands.Cog):
 
         info = await self.bot.fetch_channel(1463544324041216010)
         if len(players) != 0:
-            await info.send("У данных новобранцев заканчивается испытательный срок :\n"+f"{"\n".join(players)}"+"\nВызовите команду **/новобранец решить** и предпримите решение",allowed_mentions=discord.AllowedMentions.none())
+            await info.send("У данных новобранцев заканчивается испытательный срок :\n"+f"{"\n".join(players)}"+"\nВызовите команду **/новобранец решить** для каждого из участников и предпримите решение",allowed_mentions=discord.AllowedMentions.none())
 
 
 
@@ -163,9 +163,10 @@ class Updates(commands.Cog):
         if len(rejected) == 0 :
             await interaction.response.send_message("Очки обновлены успешно",ephemeral=True,delete_after=10)
         else :
-            await interaction.response.send_message("## ! Очки обновлены для части игроков !\n"+
-                                                    f"Cледующием игрокам не было обновлено количество очков в виду несхожести никнейма в игре и в базе данных :\n\n{"\n".join(["- "+i for i in rejected])}\n\n"+
-                                                    "Обновите их ники и обновите очки повторно",ephemeral=True)
+            text = f"""  ## ! Очки обновлены для части игроков !\n
+                                    Cледующием игрокам не было обновлено количество очков в виду несхожести никнейма в игре и в базе данных :\n\n{"\n".join(["- "+i for i in rejected])}\n\n
+                                    Обновите их ники и обновите очки в ручную  """
+            await interaction.response.send_message(text,ephemeral=True)
 
 
 
