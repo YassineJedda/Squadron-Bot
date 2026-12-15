@@ -3,7 +3,7 @@ from discord import app_commands
 from discord.ext import commands
 
 
-class Vacation(commands.Cog):
+class States(commands.Cog):
 
     def __init__(self,bot):
         self.bot = bot
@@ -28,4 +28,4 @@ class Vacation(commands.Cog):
 
 
 async def setup(bot : commands.Bot):
-    await bot.add_cog(Vacation(bot))
+    await bot.add_cog(States(bot))
