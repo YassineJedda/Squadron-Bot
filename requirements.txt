@@ -1,0 +1,6 @@
+asyncpg
+discord
+requests
+bs4
+babel
+rapidfuzz
