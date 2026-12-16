@@ -30,6 +30,11 @@ class Bot(commands.Bot):
     async def on_ready(self):
         print(f"{self.user.name} подключился к серверу под id {self.user.id}")
 
+    async def close(self):
+        if self.pool is not None:
+            await self.pool.close()
+
+        await super().close()
 
 if __name__ == "__main__" :
     load_dotenv(dotenv_path="config.env")

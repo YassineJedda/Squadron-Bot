@@ -61,7 +61,7 @@ class player_add_view(ui.View):
 
 class FilterRoles(ui.Select):
 
-    def __init__(self,view : player_list):
+    def __init__(self,view):
 
         options = [
             discord.SelectOption(label="📌 Без Фильтра", value="default"),

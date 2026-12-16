@@ -24,7 +24,7 @@ class Players(commands.Cog):
     newbie = app_commands.Group(name="новобранец",description="список команд работы с новобранцами",
                                 default_permissions=discord.Permissions(administrator=True),guild_only=True)
     player = app_commands.Group(name="игрок",description="список команд работы с игроками",
-                                    guild_only=True)
+                                default_permissions=discord.Permissions(administrator=True),guild_only=True)
     
     
 
@@ -174,7 +174,7 @@ class Players(commands.Cog):
 
 
 
-    @player.command(name="добавить",description="добавить уже существующих игроков в базу")
+    @app_commands.command(name="добавить",description="добавить уже существующих игроков в базу")
     @app_commands.describe(участник="упоминание игрока")
     async def players_add(self, interaction : discord.Interaction , участник : discord.Member = None):
 
@@ -230,7 +230,6 @@ class Players(commands.Cog):
 
 
     @player.command(name="список",description="список игроков полка")
-    @app_commands.default_permissions(administrator=True)
     async def player_list(self, interaction : discord.Interaction):
 
         def build_pages(rows, per_page: int = 10):
@@ -283,7 +282,6 @@ class Players(commands.Cog):
         
 
     @player.command(name="профиль",description="посмотреть данные одного игрока")
-    @app_commands.default_permissions(administrator=True)
     @app_commands.describe(участник="упоминание участника")
     async def player_profile(self, interaction : discord.Interaction , участник : discord.Member = None):
         status_code = {'active':1390992443662405662,'vacation':967506591693832281,"out":1391008434865963129}

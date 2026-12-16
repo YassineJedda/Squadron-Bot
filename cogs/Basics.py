@@ -17,14 +17,14 @@ class Basics(commands.Cog):
 
 
     #todo embed style and docs link with better explanation
-    @app_commands.command(name="справка",description="Небольшая информация о боте")
-    async def information(self,interaction : discord.Interaction):
-        await interaction.response.send_message(
-            f"**Приветствую !**\n"
-            f"Данный бот создан для автоматизации процессов внутри игрового сообщества Ginja и облегчение работы администрации сервера а так же учёт статистики и управление составом\n\n"
-            f"**Документация : ** ссылка на документацию"
-            ,ephemeral=True
-        )
+    #@app_commands.command(name="справка",description="Небольшая информация о боте")
+    #async def information(self,interaction : discord.Interaction):
+    #    await interaction.response.send_message(
+    #        f"**Приветствую !**\n"
+    #        f"Данный бот создан для автоматизации процессов внутри игрового сообщества Ginja и облегчение работы администрации сервера а так же учёт статистики и управление составом\n\n"
+    #        f"**Документация : ** ссылка на документацию"
+    #        ,ephemeral=True
+    #    )
 
 async def setup(bot : commands.Bot):
     await bot.add_cog(Basics(bot))
