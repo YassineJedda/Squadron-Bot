@@ -94,6 +94,9 @@ class playerDB :
         "($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning player_id",*pl)
         return row["player_id"]
 
+    async def delete_player(self, d_id : int):
+        await self.pool.execute("delete from players where player_id = $1",d_id)
+
 
     async def get_id(self,d_id):
         row = await self.pool.fetchrow("select player_id from players where discord_id = $1",d_id)

@@ -109,8 +109,8 @@ class Players(commands.Cog):
                             else :
                                 return "**Внимание :** Длина ника больше допустимого - меняй в ручную\n"
 
-        new = await self.funcs_p.get_player(игрок.guild.id)
-        if new :
+        new = await self.funcs_p.get_player(игрок.id)
+        if not new :
             await игрок.add_roles(interaction.guild.get_role(1065566636830113842),interaction.guild.get_role(1329816231569784852),interaction.guild.get_role(1390992443662405662))
             await игрок.remove_roles(interaction.guild.get_role(1525619978676601043))
 
@@ -123,7 +123,7 @@ class Players(commands.Cog):
             await interaction.response.send_message("Игроку выданы роли и отправлена инструкция в ЛС\nНажмите кнопку как будете готовы продолжить",view=Newbie_reg(Add_newbie_modal(add_newbie_func)),ephemeral=True)
         
         else :
-            await interaction.response.send_message("Игрок уже зарегестрирован",ephemeral=True,delete_after=10)
+            await interaction.response.send_message("Игрок уже зарегистрирован",ephemeral=True,delete_after=10)
 
 
     @newbie.command(name="список",description="показывает список новобранцев")
@@ -225,8 +225,7 @@ class Players(commands.Cog):
                 print(player)
                 await self.funcs_p.add_player(player)
 
-        text = f"""Перед продолжением проверьте проставлен ли у игрока БР в карточке профиля\n
-                   Если ее нет перейдите и проставьте ее в канале {interaction.guild.get_channel(1463573032734822484).mention}"""
+        text = f"Перед продолжением проверьте проставлен ли у игрока БР в карточке профиля\nЕсли ее нет перейдите и проставьте ее в канале {interaction.guild.get_channel(1463573032734822484).mention}"
         await interaction.response.send_message(text,ephemeral=True,delete_after=300,view=player_add_view(Add_player_modal(player_add , участник)))
 
 
@@ -307,7 +306,20 @@ class Players(commands.Cog):
         else:
             await interaction.response.send_message("Игрок не записан в базе данных",ephemeral=True,delete_after=10)
 
-    
+
+    @player.command(name="удалить",description="удалить игрока из базы")
+    @app_commands.describe(участник="упоминание игрока")
+    async def players_delete(self, interaction : discord.Interaction , участник : discord.Member):
+        try :
+            db_id = await self.funcs_p.get_id(участник.id)
+            if db_id :
+                await self.funcs_p.delete_player(db_id)
+                await interaction.response.send_message("Участника был успешно удален из базы данных",ephemeral=True,delete_after=10)
+            else :
+                await interaction.response.send_message("Участника нет в базе данных",ephemeral=True,delete_after=10)
+        except Exception as e :
+            print(e)
+            await interaction.response.send_message("Ошибка в удалении игрока",ephemeral=True,delete_after=10)
 
         
 async def setup(bot : commands.Bot):
