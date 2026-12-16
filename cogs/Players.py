@@ -163,7 +163,7 @@ class Players(commands.Cog):
 
         async def deny(interaction : discord.Interaction , member : discord.Member):
             await interaction.response.send_message(content=f"{member.mention} исключен из полка",ephemeral=True,delete_after=10)
-            # add person ban
+            await member.kick(reason="Не соответствует требованиям, указанным в правилах нашего полка")
 
 
         if interaction.guild.get_role(1065566636830113842) in member.roles :

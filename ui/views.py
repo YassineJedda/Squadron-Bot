@@ -104,6 +104,9 @@ class FilterRoles(ui.Select):
         self.pview.current_page = 0
         await interaction.response.edit_message(embed=self.pview.pages[self.pview.current_page],view=self.pview)
 
+
+
+
 class player_list(ui.View):
 
     def __init__(self,pages,build):

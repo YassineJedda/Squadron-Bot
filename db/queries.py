@@ -150,3 +150,18 @@ class playerDB :
                                                 "join ranks on ranks.rank_id = players.rank " \
                                                 "join br_roles on players.br = br_roles.br_id " \
                                                 "where player_id = $1",db_id)
+
+
+    async def add_vacation(self, vc : tuple):
+        await self.pool.execute("Insert into vacation(player_id,start_date,end_date,reason) values ($1,$2,$3,$4)",*vc)
+
+    async def get_vacation(self,db_id : int):
+        return await self.pool.fetchrow("select * from vacation " \
+                                 "where player_id = $1 and active = true",db_id)
+
+    async def annulate_vacation(self,v_id : int):
+        await self.pool.execute("Update vacation set active = false where vacation_id = $1",v_id)
+
+    async def vacation_list(self):
+        return await self.pool.fetch("Select discord_id , start_date , end_date , active from vacation join players on vacation.player_id = players.player_id")
+    
